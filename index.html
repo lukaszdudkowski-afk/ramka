@@ -72,6 +72,12 @@ h2 { font-size: 17px; line-height: 24px; font-weight: 500; color: #9a9ea8; margi
   #utarg .us { font-size: 24px; } #utarg .uz { font-size: 15px; } #utarg .um { font-size: 16px; }
   .ev .r { font-size: 16px; }
 }
+#card { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #000; padding: 28px 22px 20px; cursor: pointer; }
+#card .in { position: absolute; top: 28px; right: 22px; bottom: 20px; left: 22px; background: #17181b; border-radius: 24px; padding: 34px 40px; overflow: hidden; }
+#card .cs { font-size: 19px; line-height: 28px; color: #8fd0ff; }
+#card .ct { font-size: 42px; line-height: 52px; font-weight: 700; margin: 18px 0 26px; }
+#card .cd { font-size: 27px; line-height: 42px; color: #dcdee3; }
+#card .ch { position: absolute; left: 40px; right: 40px; bottom: 0; padding: 18px 0 26px; background: #17181b; font-size: 18px; line-height: 26px; color: #9a9ea8; }
 #night { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #000; color: #7a3b22; text-align: center; }
 #nclock { position: absolute; top: 34%; left: 0; right: 0; font-size: 210px; line-height: 220px; font-weight: 200; letter-spacing: -6px; }
 #nnext { position: absolute; top: 60%; left: 50px; right: 50px; font-size: 24px; line-height: 34px; }
@@ -108,6 +114,7 @@ h2 { font-size: 17px; line-height: 24px; font-weight: 500; color: #9a9ea8; margi
   </div>
   <div id="stat"></div>
 </div>
+<div id="card" class="hide"></div>
 <div id="night" class="hide"><div id="nclock"></div><div id="nnext"></div></div>
 <div id="alert" class="hide"><div id="awhen"></div><div id="aname"></div><div id="aplace"></div><div id="ahint">Dotknij, żeby zamknąć</div></div>
 <div id="setup" class="hide"><div id="box">
@@ -305,30 +312,29 @@ function renderTodo(max) {
 }
 
 // ---------- wiadomości ----------
-var newsI = -1, newsAt = 0, newsNow = null, newsBusy = false;
+var newsI = -1, newsAt = 0, newsNow = null;
 function nextNews() {
-  var l = (data && data.news) || [], t = $('nt'); if (!l.length || newsBusy) return;
+  var l = (data && data.news) || [], t = $('nt'); if (!l.length) return;
   newsAt = Date.now(); newsI = (newsI + 1) % l.length;
   t.className = 'out';
   setTimeout(function () {
-    var x = l[newsI] || l[0]; if (newsBusy) { t.className = ''; return; } newsNow = x; clear(t);
+    var x = l[newsI] || l[0]; newsNow = x; clear(t);
     t.appendChild(document.createTextNode(x[1])); t.appendChild(el('', x[0], 'span'));
     t.className = 'in'; t.offsetWidth; t.className = '';
   }, 420);
 }
 
-// Dotknięty nagłówek leci na telefon przez ntfy; gdy iPad się nie połączy, wysyła skrypt
-function newsMsg(txt, ms) { var t = $('nt'); clear(t); t.appendChild(document.createTextNode(txt)); t.className = ''; if (ms) setTimeout(function () { newsBusy = false; nextNews(); }, ms); }
-function sendNews() {
-  var x = newsNow; if (newsBusy || !x) return;
-  if (demo || !data.kanal || !/^https?:\/\//.test(x[2] || '')) { nextNews(); return; }
-  newsBusy = true; newsMsg('Wysyłam na telefon…');
-  var done = false, ok = function () { if (!done) { done = true; newsMsg('Wysłano na telefon: ' + x[1], 4000); } };
-  var bad = function () { if (done || bad.byl) return; bad.byl = true; call('&action=push&id=' + encodeURIComponent(x[3]), ok, function () { done = true; newsMsg('Nie udało się wysłać. Spróbuj za chwilę.', 5000); }); };
-  var q = new XMLHttpRequest(); q.open('POST', 'https://ntfy.sh/'); q.timeout = 10000;
-  q.onload = function () { if (q.status === 200) ok(); else bad(); }; q.onerror = q.ontimeout = bad;
-  q.send(JSON.stringify({ topic: data.kanal, title: x[0], message: x[1], click: x[2] }));
+// Dotknięty nagłówek otwiera kartę ze skrótem; sama zamyka się po 2 minutach
+var cardTo = 0;
+function openCard() {
+  var x = newsNow; if (!x) return;
+  if (!x[2]) { nextNews(); return; }
+  var c = $('card'), k = el('in'); clear(c); c.appendChild(k);
+  k.appendChild(el('cs', x[0] + (x[3] ? ', ' + kiedy(x[3]) : ''))); k.appendChild(el('ct', x[1])); k.appendChild(el('cd', x[2]));
+  k.appendChild(el('ch', 'Dotknij, żeby wrócić')); show('card', true); cardTo = Date.now() + 120000;
 }
+function closeCard() { cardTo = 0; show('card', false); newsAt = Date.now(); }
+function kiedy(ms) { var d = new Date(ms), n = new Date(); return (key(d) === key(n) ? 'dzisiaj' : d.getDate() + ' ' + MIES[d.getMonth()]) + ' o ' + hm(d); }
 
 // ---------- rysowanie ----------
 // Zdjęcia z Dysku: skrypt podaje jedno naraz
@@ -374,7 +380,8 @@ function tick() {
     $('nclock').style.marginTop = (d.getMinutes() % 5) * 8 - 16 + 'px';
   }
   var bylo = $('main').className === 'hide'; show('night', n); show('main', !n); if (bylo && !n) render();
-  if (!n && !shown && NEWS_CO_SEK > 0 && now - newsAt >= NEWS_CO_SEK * 1000) nextNews();
+  if (cardTo && (n || now > cardTo)) closeCard();
+  if (!n && !shown && !cardTo && NEWS_CO_SEK > 0 && now - newsAt >= NEWS_CO_SEK * 1000) nextNews();
   checkAlert(d, now);
   if (!demo && now - lastOk < 5 * 6e4 && d.getHours() === 4 && now - loadedAt > 3 * 36e5) location.reload();
 }
@@ -416,7 +423,7 @@ function unlock() {
 function demoData() {
   var n = Date.now(), d = new Date(), t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1), h = 36e5;
   function tm(hh, mm) { return new Date(t.getFullYear(), t.getMonth(), t.getDate(), hh, mm).getTime(); }
-  data = { lista: { czas: key(d) + ' 07:00', grupy: [['Praca', ['Zamówić etykiety', 'Oddzwonić do drukarni']], ['Dom', ['Kupić żarówkę', 'Podlać kwiaty', 'Odkurzyć']]] }, news: [['RMF24', 'Tu pojawi się nagłówek z serwisu informacyjnego, najwyżej w dwóch linijkach, żeby dało się go przeczytać z łóżka'], ['Polsat News', 'Drugi nagłówek']], utarg: { data: key(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1)), lokale: [['U Fotografa', 7200], ['Wielokran', 6900], ['Bałagan', 4350.5]], zmiana: 12 }, events: [
+  data = { lista: { czas: key(d) + ' 07:00', grupy: [['Praca', ['Zamówić etykiety', 'Oddzwonić do drukarni']], ['Dom', ['Kupić żarówkę', 'Podlać kwiaty', 'Odkurzyć']]] }, news: [['Polsat News', 'Tu pojawi się nagłówek z serwisu informacyjnego, najwyżej w dwóch linijkach, żeby dało się go przeczytać z łóżka', 'Tutaj będzie skrót artykułu, który serwis dołącza do nagłówka. Zwykle to kilka zdań: co się stało, gdzie i kiedy. Litery są duże, żeby dało się czytać z łóżka bez brania iPada do ręki.', n - 95 * 6e4], ['Polsat News', 'Drugi nagłówek']], utarg: { data: key(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1)), lokale: [['U Fotografa', 7200], ['Wielokran', 6900], ['Bałagan', 4350.5]], zmiana: 12 }, events: [
     { id: 'a', title: 'Telefon do drukarni', s: n + 50 * 6e4, e: n + 65 * 6e4 }, { id: 'b', title: 'Jazda, plac manewrowy', s: n + 3 * h, e: n + 4.5 * h }, { id: 'c', title: 'Kolacja', s: n + 6 * h, e: n + 8 * h },
     { id: 'd', title: 'Odbiór paczki', s: tm(9, 30), e: tm(10, 0) }, { id: 'e', title: 'Dentysta', s: tm(14, 0), e: tm(15, 0) },
     { id: 'f', title: 'Obiad u rodziców', s: tm(14, 0) + 24 * h, e: tm(16, 0) + 24 * h }, { id: 'g', title: 'Faktura do wysłania', s: tm(9, 0) + 96 * h, e: tm(9, 30) + 96 * h }] };
@@ -429,7 +436,8 @@ if (!cfg) { setup(); return; }
 if (demo) demoData(); else { data = store('ramka_data'); weather = store('ramka_wx'); }
 document.addEventListener('touchend', unlock); document.addEventListener('click', unlock);
 $('alert').addEventListener('click', closeAlert);
-$('news').addEventListener('click', sendNews);
+$('news').addEventListener('click', openCard);
+$('card').addEventListener('click', closeCard);
 $('utarg').addEventListener('click', function () { utargDo = Date.now() < utargDo ? 0 : Date.now() + 60000; render(); setTimeout(render, 60100); });
 $('night').addEventListener('click', function () { peek = Date.now() + 30000; tick(); });
 document.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
