@@ -69,6 +69,7 @@ h2 { font-size: 17px; line-height: 24px; font-weight: 500; color: #9a9ea8; margi
   #c1 { width: 50%; padding-right: 16px; }
   #now { width: 170px; }
   #clock { font-size: 104px; line-height: 132px; letter-spacing: -5px; } #date { font-size: 19px; }
+  #cel { left: 24px; right: 24px; bottom: 44px; text-align: left; font-size: 17px; }
   #utarg .us { font-size: 24px; } #utarg .uz { font-size: 15px; } #utarg .um { font-size: 16px; }
   .ev .r { font-size: 16px; }
 }
@@ -78,6 +79,10 @@ h2 { font-size: 17px; line-height: 24px; font-weight: 500; color: #9a9ea8; margi
 #card .ct { font-size: 42px; line-height: 52px; font-weight: 700; margin: 18px 0 26px; }
 #card .cd { font-size: 27px; line-height: 42px; color: #dcdee3; }
 #card .ch { position: absolute; left: 40px; right: 40px; bottom: 0; padding: 18px 0 26px; background: #17181b; font-size: 18px; line-height: 26px; color: #9a9ea8; }
+#cel { position: absolute; right: 24px; bottom: 12px; left: 290px; text-align: right; font-size: 20px; line-height: 32px; color: #8fd0ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#dawn { position: absolute; top: 0; right: 0; bottom: 0; left: 0; text-align: center; cursor: pointer; }
+#dclock { position: absolute; top: 32%; left: 0; right: 0; font-size: 230px; line-height: 230px; font-weight: 300; letter-spacing: -10px; }
+#dinfo { position: absolute; top: 59%; left: 50px; right: 50px; font-size: 28px; line-height: 42px; }
 #night { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #000; color: #7a3b22; text-align: center; }
 #nclock { position: absolute; top: 34%; left: 0; right: 0; font-size: 210px; line-height: 220px; font-weight: 200; letter-spacing: -6px; }
 #nnext { position: absolute; top: 60%; left: 50px; right: 50px; font-size: 24px; line-height: 34px; }
@@ -101,7 +106,7 @@ h2 { font-size: 17px; line-height: 24px; font-weight: 500; color: #9a9ea8; margi
 <div id="main" class="hide">
   <div id="c1">
     <div class="row">
-      <div class="k" id="hero"><div class="ph" id="ph0"></div><div class="ph" id="ph1"></div><div id="fade"></div><div id="clock"></div><div id="date"></div></div>
+      <div class="k" id="hero"><div class="ph" id="ph0"></div><div class="ph" id="ph1"></div><div id="fade"></div><div id="clock"></div><div id="date"></div><div id="cel"></div></div>
       <div class="k" id="now"><div id="ico"></div><div id="temp"></div><div id="desc"></div></div>
     </div>
     <div class="k" id="todaybox"><h2>Dzisiaj</h2><div id="today"></div></div>
@@ -115,6 +120,7 @@ h2 { font-size: 17px; line-height: 24px; font-weight: 500; color: #9a9ea8; margi
   <div id="stat"></div>
 </div>
 <div id="card" class="hide"></div>
+<div id="dawn" class="hide"><div id="dclock"></div><div id="dinfo"></div></div>
 <div id="night" class="hide"><div id="nclock"></div><div id="nnext"></div></div>
 <div id="alert" class="hide"><div id="awhen"></div><div id="aname"></div><div id="aplace"></div><div id="ahint">Dotknij, żeby zamknąć</div></div>
 <div id="setup" class="hide"><div id="box">
@@ -132,6 +138,7 @@ h2 { font-size: 17px; line-height: 24px; font-weight: 500; color: #9a9ea8; margi
 // ===== USTAWIENIA, KTÓRE MOŻESZ ZMIENIĆ =====
 var NOC_OD = '22:30';        // od której tryb nocny
 var NOC_DO = '06:30';        // do której tryb nocny
+var POBUDKA_MIN = 15;        // ile minut przed wydarzeniem „Pobudka” zacząć rozjaśniać ekran
 var ALARM_MIN = 15;          // ile minut przed wydarzeniem pokazać komunikat
 var NEWS_CO_SEK = 15;        // co ile sekund zmieniać nagłówek, 0 = bez wiadomości
 var ZDJECIA = false;         // true, gdy skrypt podaje zdjęcia z Dysku
@@ -253,7 +260,7 @@ function onDay(ev, d) {
   return ev.s < b && (ev.e > a || ev.s >= a);
 }
 function rel(ms) { var m = Math.ceil(ms / 6e4); if (m <= 0) return 'trwa'; if (m < 60) return 'za ' + m + ' min'; var h = Math.floor(m / 60); return 'za ' + h + ' godz.' + (h < 3 && m % 60 ? ' ' + m % 60 + ' min' : ''); }
-function dayEvents(d, now) { return ((data && data.events) || []).filter(function (e) { return onDay(e, d) && (e.all || Math.max(e.e, e.s + 6e4) > now); }); }
+function dayEvents(d, now) { return ((data && data.events) || []).filter(function (e) { return !pobudka(e) && onDay(e, d) && (e.all || Math.max(e.e, e.s + 6e4) > now); }); }
 function listEvents(box, evs, d, now, max, withRel, none) {
   clear(box);
   if (!evs.length) { box.appendChild(el('empty', none)); return; }
@@ -294,6 +301,16 @@ function renderUtarg() {
   g.appendChild(el('us', zl(suma)));
   g.appendChild(el('uz', u.zmiana !== null ? (u.zmiana > 0 ? '+' : u.zmiana < 0 ? '\u2212' : '') + Math.abs(u.zmiana) + '% do zeszłego tygodnia' : brak ? 'niepełne dane' : ''));
   box.appendChild(el('um', u.lokale.map(function (l) { return l[0] + ' ' + (l[1] === null ? 'brak danych' : zl(l[1])); }).join(', ')));
+}
+
+// ---------- odliczanie ----------
+function renderCel(d) {
+  var c = data && data.cel, t = '';
+  if (c) {
+    var a = c.data.split('-'), n = Math.round((new Date(a[0], a[1] - 1, a[2], 12) - new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12)) / 864e5);
+    if (n >= 0) t = c.tytul + (n === 0 ? ' dzisiaj' : n === 1 ? ' jutro' : ' za ' + n + ' dni');
+  }
+  $('cel').textContent = t;
 }
 
 // ---------- lista z Keepa (przez arkusz) ----------
@@ -360,6 +377,7 @@ function render() {
   renderWeather();
   listEvents($('today'), dayEvents(d, now), d, now, data && data.lista && data.lista.grupy.length ? 4 : 6, true, data ? 'Nic więcej na dziś' : 'Wczytuję…');
   show('news', NEWS_CO_SEK > 0 && !!(data && data.news && data.news.length));
+  renderCel(d);
   renderUtarg();
   // im mniej miejsca, tym krótsza lista: jutro ma zostać widoczne
   var jutro = dayEvents(tm, now).length, trzeba = 32 + 40 * Math.max(1, Math.min(2, jutro));
@@ -372,28 +390,58 @@ function render() {
 }
 function nextTimed(now) { var l = ((data && data.events) || []).filter(function (e) { return !e.all && e.s > now; }); return l[0]; }
 function tick() {
-  var d = new Date(), now = d.getTime(), n = isNight(d) && now > peek, t = hm(d);
+  var d = new Date(), now = d.getTime(), md = mode(d, now), n = md === 'noc' && now > peek, sw = md === 'swit', t = hm(d);
   if ($('clock').textContent !== t) {
     $('clock').textContent = t; $('nclock').textContent = t; render();
     var e = nextTimed(now), nd = e && new Date(e.s);
     $('nnext').textContent = e && e.s - now < 24 * 36e5 ? (key(nd) === key(d) ? '' : 'jutro ') + hm(nd) + '  ' + e.title : '';
     $('nclock').style.marginTop = (d.getMinutes() % 5) * 8 - 16 + 'px';
   }
-  var bylo = $('main').className === 'hide'; show('night', n); show('main', !n); if (bylo && !n) render();
+  var bylo = $('main').className === 'hide'; show('night', n); show('dawn', sw); show('main', !n && !sw); if (sw) { n = true; dawn(d, now); } if (bylo && !n) render();
   if (cardTo && (n || now > cardTo)) closeCard();
   if (!n && !shown && !cardTo && NEWS_CO_SEK > 0 && now - newsAt >= NEWS_CO_SEK * 1000) nextNews();
   checkAlert(d, now);
   if (!demo && now - lastOk < 5 * 6e4 && d.getHours() === 4 && now - loadedAt > 3 * 36e5) location.reload();
 }
 
+// ---------- łagodna pobudka ----------
+// Godzinę bierze z wydarzenia „Pobudka” w kalendarzu. Ekran zostaje ciemny do początku świtu.
+var pob = store('ramka_pob') || {};
+function pobudka(e) { return !e.all && /^\s*pobudka\b/i.test(e.title); }
+function wakeToday(d, now) {
+  var k = key(d);
+  if (data && data.events) {
+    var l = data.events.filter(function (e) { return pobudka(e) && key(new Date(e.s)) === k && new Date(e.s).getHours() < 14; });
+    var t = l.length ? l[0].s : pob.d === k && pob.t <= now ? pob.t : 0;
+    if (pob.d !== k || pob.t !== t) { pob = { d: k, t: t, off: pob.d === k && pob.t === t ? pob.off : 0 }; store('ramka_pob', pob); }
+  }
+  return pob.d === k && pob.t ? pob : null;
+}
+function mode(d, now) {                    // 'noc', 'swit' albo 'dzien'
+  var w = wakeToday(d, now), n = isNight(d);
+  if (!w) return n ? 'noc' : 'dzien';
+  var od = w.t - POBUDKA_MIN * 6e4;
+  if (now >= od) return !w.off && now < w.t + 30 * 6e4 ? 'swit' : (n && d.getHours() >= 14 ? 'noc' : 'dzien');
+  return w.off ? (n ? 'noc' : 'dzien') : 'noc';
+}
+function dawn(d, now) {
+  var c = [[0, 0, 0], [52, 10, 4], [150, 48, 18], [240, 130, 58], [255, 204, 146], [255, 240, 218]];
+  var p = Math.max(0, Math.min(1, (now - pob.t + POBUDKA_MIN * 6e4) / (POBUDKA_MIN * 6e4))) * (c.length - 1), i = Math.min(c.length - 2, Math.floor(p)), f = p - i;
+  $('dawn').style.background = 'rgb(' + [0, 1, 2].map(function (j) { return Math.round(c[i][j] + (c[i + 1][j] - c[i][j]) * f); }).join(',') + ')';
+  $('dawn').style.color = p < 2.4 ? '#ffc49a' : '#2c0f04';
+  $('dclock').textContent = hm(d);
+  var e = dayEvents(d, now).filter(function (x) { return !x.all; })[0], w = weather && now - weather.at < 6 * 36e5 ? deg(weather.current.temperature_2m) + ', ' + words(weather.current.weather_code, 1) : '';
+  $('dinfo').textContent = now < pob.t ? '' : 'Dzień dobry! ' + (w ? w + '. ' : '') + (e ? 'Pierwsze dziś: ' + hm(new Date(e.s)) + ' ' + e.title : '');
+}
+
 // ---------- komunikat przed wydarzeniem ----------
 var seen = store('ramka_seen') || {};
 function checkAlert(d, now) {
   if (!shown) {
-    var l = ((data && data.events) || []).filter(function (e) { return !e.all && e.s - now <= ALARM_MIN * 6e4 && now - e.s < 5 * 6e4 && !seen[e.id + e.s]; });
+    var l = ((data && data.events) || []).filter(function (e) { return !e.all && !pobudka(e) && e.s - now <= ALARM_MIN * 6e4 && now - e.s < 5 * 6e4 && !seen[e.id + e.s]; });
     if (!l.length) return;
     shown = l[0]; $('aname').textContent = shown.title; $('aplace').textContent = shown.place || '';
-    $('alert').className = isNight(d) ? 'dim' : ''; if (!isNight(d)) chime();
+    $('alert').className = mode(d, now) === 'noc' ? 'dim' : ''; if (mode(d, now) !== 'noc') chime();
   }
   if (now - shown.s > 30 * 6e4) { closeAlert(); return; }
   $('awhen').textContent = hm(new Date(shown.s)) + (shown.s > now ? ', ' + rel(shown.s - now) : ', teraz');
@@ -423,7 +471,7 @@ function unlock() {
 function demoData() {
   var n = Date.now(), d = new Date(), t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1), h = 36e5;
   function tm(hh, mm) { return new Date(t.getFullYear(), t.getMonth(), t.getDate(), hh, mm).getTime(); }
-  data = { lista: { czas: key(d) + ' 07:00', grupy: [['Praca', ['Zamówić etykiety', 'Oddzwonić do drukarni']], ['Dom', ['Kupić żarówkę', 'Podlać kwiaty', 'Odkurzyć']]] }, news: [['Polsat News', 'Tu pojawi się nagłówek z serwisu informacyjnego, najwyżej w dwóch linijkach, żeby dało się go przeczytać z łóżka', 'Tutaj będzie skrót artykułu, który serwis dołącza do nagłówka. Zwykle to kilka zdań: co się stało, gdzie i kiedy. Litery są duże, żeby dało się czytać z łóżka bez brania iPada do ręki.', n - 95 * 6e4], ['Polsat News', 'Drugi nagłówek']], utarg: { data: key(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1)), lokale: [['U Fotografa', 7200], ['Wielokran', 6900], ['Bałagan', 4350.5]], zmiana: 12 }, events: [
+  data = { cel: { tytul: 'Wyjazd', data: key(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 15)) }, lista: { czas: key(d) + ' 07:00', grupy: [['Praca', ['Zamówić etykiety', 'Oddzwonić do drukarni']], ['Dom', ['Kupić żarówkę', 'Podlać kwiaty', 'Odkurzyć']]] }, news: [['Polsat News', 'Tu pojawi się nagłówek z serwisu informacyjnego, najwyżej w dwóch linijkach, żeby dało się go przeczytać z łóżka', 'Tutaj będzie skrót artykułu, który serwis dołącza do nagłówka. Zwykle to kilka zdań: co się stało, gdzie i kiedy. Litery są duże, żeby dało się czytać z łóżka bez brania iPada do ręki.', n - 95 * 6e4], ['Polsat News', 'Drugi nagłówek']], utarg: { data: key(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1)), lokale: [['U Fotografa', 7200], ['Wielokran', 6900], ['Bałagan', 4350.5]], zmiana: 12 }, events: [
     { id: 'a', title: 'Telefon do drukarni', s: n + 50 * 6e4, e: n + 65 * 6e4 }, { id: 'b', title: 'Jazda, plac manewrowy', s: n + 3 * h, e: n + 4.5 * h }, { id: 'c', title: 'Kolacja', s: n + 6 * h, e: n + 8 * h },
     { id: 'd', title: 'Odbiór paczki', s: tm(9, 30), e: tm(10, 0) }, { id: 'e', title: 'Dentysta', s: tm(14, 0), e: tm(15, 0) },
     { id: 'f', title: 'Obiad u rodziców', s: tm(14, 0) + 24 * h, e: tm(16, 0) + 24 * h }, { id: 'g', title: 'Faktura do wysłania', s: tm(9, 0) + 96 * h, e: tm(9, 30) + 96 * h }] };
@@ -439,7 +487,13 @@ $('alert').addEventListener('click', closeAlert);
 $('news').addEventListener('click', openCard);
 $('card').addEventListener('click', closeCard);
 $('utarg').addEventListener('click', function () { utargDo = Date.now() < utargDo ? 0 : Date.now() + 60000; render(); setTimeout(render, 60100); });
-$('night').addEventListener('click', function () { peek = Date.now() + 30000; tick(); });
+$('night').addEventListener('click', function () {
+  var d = new Date(), n = d.getTime();
+  // rano po końcu nocy dotknięcie włącza dzień na dobre, w nocy tylko na 30 sekund
+  if (!isNight(d) && wakeToday(d, n)) { pob.off = 1; store('ramka_pob', pob); } else peek = n + 30000;
+  tick();
+});
+$('dawn').addEventListener('click', function () { pob.off = 1; store('ramka_pob', pob); tick(); });
 document.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
 show('main', true); tick(); render(); setInterval(tick, 1000);
 loadData(); loadWeather(); loadPhoto();
