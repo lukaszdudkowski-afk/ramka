@@ -39,7 +39,8 @@ h2 { font-size: 17px; line-height: 30px; font-weight: 500; color: #a9b4bc; margi
 .ev .t.all { font-size: 16px; }
 .ev .n, .task .n { -webkit-flex: 1; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ev .r { font-size: 18px; margin-left: 14px; white-space: nowrap; color: #a9b4bc; }
-#utarg { font-size: 23px; line-height: 40px; }
+#utarg { position: relative; padding-right: 60px; font-size: 23px; line-height: 40px; }
+#utarg .ux { position: absolute; right: -14px; top: 4px; width: 56px; height: 56px; line-height: 54px; text-align: center; font-size: 34px; font-weight: 300; color: #a9b4bc; cursor: pointer; }
 #utarg .um { font-size: 18px; line-height: 26px; color: #a9b4bc; padding-bottom: 8px; }
 #utarg .us { font-weight: 700; color: #f4b183; margin-left: 12px; white-space: nowrap; }
 #utarg .uz { font-size: 18px; color: #a9b4bc; margin-left: 12px; white-space: nowrap; }
@@ -57,6 +58,7 @@ h2 { font-size: 17px; line-height: 30px; font-weight: 500; color: #a9b4bc; margi
   #list { width: 50%; padding-top: 30px; }
   #clock { font-size: 140px; line-height: 136px; letter-spacing: -7px; bottom: 104px; }
   #date { bottom: 70px; } #now { bottom: 16px; right: auto; left: 48px; text-align: left; } #ico { display: none; }
+  #utarg .uz { display: none; }
   #temp, #desc { display: inline-block; vertical-align: middle; margin-right: 12px; }
 }
 #night { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #000; color: #7a3b22; text-align: center; }
@@ -112,7 +114,6 @@ var NOC_OD = '22:30';        // od której tryb nocny
 var NOC_DO = '06:30';        // do której tryb nocny
 var ALARM_MIN = 15;          // ile minut przed wydarzeniem pokazać komunikat
 var ZDJECIE_CO_MIN = 60;     // co ile minut zmieniać zdjęcie
-var UTARG_OD_RAZU = false;   // true = kwoty widać zawsze, false = dopiero po dotknięciu
 var DZWIEK = true;           // dźwięk przy komunikacie (w nocy zawsze cicho)
 // ============================================
 
@@ -263,18 +264,18 @@ function toggle(t) {                       // 4 sekundy na cofnięcie drugim dot
   renderTasks();
 }
 // ---------- utarg lokali ----------
-var utargDo = 0;
+var utargZamk = store('ramka_utarg') || '';   // data raportu zamkniętego krzyżykiem
 function zl(x) { var a = (Math.round(x * 100) / 100).toFixed(2).split('.'); return a[0].replace(/\B(?=(\d{3})+$)/g, '\u00a0') + (a[1] === '00' ? '' : ',' + a[1]) + '\u00a0zł'; }
 function renderUtarg() {
-  var u = data && data.utarg, box = $('utarg'); show('utarg', !!u); if (!u) return;
+  var u = data && data.utarg, box = $('utarg'); show('utarg', !!u && u.data !== utargZamk); if (!u || u.data === utargZamk) return;
   clear(box);
   var n = new Date(), a = u.data.split('-'), w = u.data === key(new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1));
   var g = el('', (w ? 'Wczoraj w lokalach' : 'Utarg z ' + +a[2] + ' ' + MIES[a[1] - 1])); box.appendChild(g);
-  if (!UTARG_OD_RAZU && Date.now() > utargDo) { g.appendChild(el('uz', 'dotknij, żeby zobaczyć', 'span')); return; }
   var suma = 0, brak = false; u.lokale.forEach(function (l) { if (l[1] === null) brak = true; else suma += l[1]; });
   g.appendChild(el('us', zl(suma), 'span'));
   if (u.zmiana !== null) g.appendChild(el('uz', (u.zmiana > 0 ? '+' : u.zmiana < 0 ? '\u2212' : '') + Math.abs(u.zmiana) + '% do zeszłego tygodnia', 'span'));
   else if (brak) g.appendChild(el('uz', 'niepełne dane', 'span'));
+  var x = el('ux', '\u00d7'); x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Zamknij utarg'); box.appendChild(x);
   box.appendChild(el('um', u.lokale.map(function (l) { return l[0] + ' ' + (l[1] === null ? 'brak danych' : zl(l[1])); }).join(', ')));
 }
 
@@ -381,7 +382,8 @@ if (!cfg) { setup(); return; }
 if (demo) demoData(); else { data = store('ramka_data'); weather = store('ramka_wx'); }
 document.addEventListener('touchend', unlock); document.addEventListener('click', unlock);
 $('alert').addEventListener('click', closeAlert);
-$('utarg').addEventListener('click', function () { utargDo = Date.now() > utargDo ? Date.now() + 30000 : 0; renderUtarg(); setTimeout(renderUtarg, 30100); });
+$('utarg').addEventListener('click', function (e) { if (e.target.className === 'ux') { utargZamk = data.utarg.data; store('ramka_utarg', utargZamk); renderUtarg(); } });
+$('date').addEventListener('click', function () { utargZamk = ''; store('ramka_utarg', ''); renderUtarg(); });
 $('night').addEventListener('click', function () { peek = Date.now() + 30000; tick(); });
 document.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
 show('main', true); tick(); render(); setInterval(tick, 1000);
