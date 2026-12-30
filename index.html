@@ -138,7 +138,8 @@ h2 { font-size: 17px; line-height: 24px; font-weight: 500; color: #9a9ea8; margi
 // ===== USTAWIENIA, KTÓRE MOŻESZ ZMIENIĆ =====
 var NOC_OD = '22:30';        // od której tryb nocny
 var NOC_DO = '06:30';        // do której tryb nocny
-var POBUDKA_MIN = 15;        // ile minut przed wydarzeniem „Pobudka” zacząć rozjaśniać ekran
+var POBUDKA = '6:00';         // stała godzina pobudki, codziennie; '' = tylko z kalendarza
+var POBUDKA_MIN = 15;        // ile minut przed pobudką zacząć rozjaśniać ekran
 var ALARM_MIN = 15;          // ile minut przed wydarzeniem pokazać komunikat
 var NEWS_CO_SEK = 15;        // co ile sekund zmieniać nagłówek, 0 = bez wiadomości
 var ZDJECIA = false;         // true, gdy skrypt podaje zdjęcia z Dysku
@@ -405,14 +406,15 @@ function tick() {
 }
 
 // ---------- łagodna pobudka ----------
-// Godzinę bierze z wydarzenia „Pobudka” w kalendarzu. Ekran zostaje ciemny do początku świtu.
+// Godzina z ustawienia POBUDKA, a wydarzenie „Pobudka” w kalendarzu zmienia ją na dany dzień. Ekran zostaje ciemny do początku świtu.
 var pob = store('ramka_pob') || {};
 function pobudka(e) { return !e.all && /^\s*pobudka\b/i.test(e.title); }
 function wakeToday(d, now) {
   var k = key(d);
-  if (data && data.events) {
-    var l = data.events.filter(function (e) { return pobudka(e) && key(new Date(e.s)) === k && new Date(e.s).getHours() < 14; });
-    var t = l.length ? l[0].s : pob.d === k && pob.t <= now ? pob.t : 0;
+  if (POBUDKA || (data && data.events)) {
+    var st = POBUDKA ? new Date(d.getFullYear(), d.getMonth(), d.getDate(), +POBUDKA.split(':')[0], +POBUDKA.split(':')[1]).getTime() : 0;
+    var l = ((data && data.events) || []).filter(function (e) { return pobudka(e) && key(new Date(e.s)) === k && new Date(e.s).getHours() < 14; });
+    var t = l.length ? l[0].s : pob.d === k && pob.t && pob.t <= now ? pob.t : st;
     if (pob.d !== k || pob.t !== t) { pob = { d: k, t: t, off: pob.d === k && pob.t === t ? pob.off : 0 }; store('ramka_pob', pob); }
   }
   return pob.d === k && pob.t ? pob : null;
