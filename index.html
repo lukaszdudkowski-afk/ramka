@@ -39,6 +39,10 @@ h2 { font-size: 17px; line-height: 30px; font-weight: 500; color: #a9b4bc; margi
 .ev .t.all { font-size: 16px; }
 .ev .n, .task .n { -webkit-flex: 1; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ev .r { font-size: 18px; margin-left: 14px; white-space: nowrap; color: #a9b4bc; }
+#utarg { font-size: 23px; line-height: 40px; }
+#utarg .um { font-size: 18px; line-height: 26px; color: #a9b4bc; padding-bottom: 8px; }
+#utarg .us { font-weight: 700; color: #f4b183; margin-left: 12px; white-space: nowrap; }
+#utarg .uz { font-size: 18px; color: #a9b4bc; margin-left: 12px; white-space: nowrap; }
 .empty { font-size: 21px; line-height: 40px; color: #a9b4bc; }
 #tasks { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; }
 .task { width: 50%; padding-right: 16px; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; height: 46px; font-size: 21px; }
@@ -82,6 +86,7 @@ h2 { font-size: 17px; line-height: 30px; font-weight: 500; color: #a9b4bc; margi
     <div id="now"><div id="ico"></div><div id="temp"></div><div id="desc"></div></div>
   </div>
   <div id="list">
+    <div id="utarg" class="hide"></div>
     <div id="today"></div>
     <h2 id="tomh">Jutro</h2><div id="tom"></div>
     <h2>Do zrobienia</h2><div id="tasks"></div>
@@ -107,6 +112,7 @@ var NOC_OD = '22:30';        // od której tryb nocny
 var NOC_DO = '06:30';        // do której tryb nocny
 var ALARM_MIN = 15;          // ile minut przed wydarzeniem pokazać komunikat
 var ZDJECIE_CO_MIN = 60;     // co ile minut zmieniać zdjęcie
+var UTARG_OD_RAZU = false;   // true = kwoty widać zawsze, false = dopiero po dotknięciu
 var DZWIEK = true;           // dźwięk przy komunikacie (w nocy zawsze cicho)
 // ============================================
 
@@ -256,6 +262,22 @@ function toggle(t) {                       // 4 sekundy na cofnięcie drugim dot
   }, 4000);
   renderTasks();
 }
+// ---------- utarg lokali ----------
+var utargDo = 0;
+function zl(x) { var a = (Math.round(x * 100) / 100).toFixed(2).split('.'); return a[0].replace(/\B(?=(\d{3})+$)/g, '\u00a0') + (a[1] === '00' ? '' : ',' + a[1]) + '\u00a0zł'; }
+function renderUtarg() {
+  var u = data && data.utarg, box = $('utarg'); show('utarg', !!u); if (!u) return;
+  clear(box);
+  var n = new Date(), a = u.data.split('-'), w = u.data === key(new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1));
+  var g = el('', (w ? 'Wczoraj w lokalach' : 'Utarg z ' + +a[2] + ' ' + MIES[a[1] - 1])); box.appendChild(g);
+  if (!UTARG_OD_RAZU && Date.now() > utargDo) { g.appendChild(el('uz', 'dotknij, żeby zobaczyć', 'span')); return; }
+  var suma = 0, brak = false; u.lokale.forEach(function (l) { if (l[1] === null) brak = true; else suma += l[1]; });
+  g.appendChild(el('us', zl(suma), 'span'));
+  if (u.zmiana !== null) g.appendChild(el('uz', (u.zmiana > 0 ? '+' : u.zmiana < 0 ? '\u2212' : '') + Math.abs(u.zmiana) + '% do zeszłego tygodnia', 'span'));
+  else if (brak) g.appendChild(el('uz', 'niepełne dane', 'span'));
+  box.appendChild(el('um', u.lokale.map(function (l) { return l[0] + ' ' + (l[1] === null ? 'brak danych' : zl(l[1])); }).join(', ')));
+}
+
 // ---------- rysowanie ----------
 // Widok rysowany, gdy nie ma zdjęć: niebo zmienia się z porą dnia
 var sceneNo = -1;
@@ -290,7 +312,7 @@ function render() {
   var evening = d.getHours() >= 19;
   listEvents($('today'), dayEvents(d, now), d, now, evening ? 3 : 4, true, data ? 'Nic więcej na dziś' : 'Wczytuję…');
   listEvents($('tom'), dayEvents(tm, now), tm, now, evening ? 4 : 3, false, data ? 'Nic zaplanowanego' : '');
-  renderTasks();
+  renderTasks(); renderUtarg();
   var s = '';
   if (demo) s = 'Dane przykładowe';
   else if (errMsg) s = errMsg + (lastOk ? '. Dane z ' + hm(new Date(lastOk)) : data ? '. Pokazuję starsze dane' : '');
@@ -347,7 +369,7 @@ function unlock() {
 function demoData() {
   var n = Date.now(), d = new Date(), t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1), h = 36e5;
   function tm(hh, mm) { return new Date(t.getFullYear(), t.getMonth(), t.getDate(), hh, mm).getTime(); }
-  data = { events: [
+  data = { utarg: { data: key(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1)), lokale: [['U Fotografa', 7200], ['Wielokran', 6900], ['Bałagan', 4350.5]], zmiana: 12 }, events: [
     { id: 'a', title: 'Telefon do drukarni', s: n + 50 * 6e4, e: n + 65 * 6e4 }, { id: 'b', title: 'Jazda, plac manewrowy', s: n + 3 * h, e: n + 4.5 * h }, { id: 'c', title: 'Kolacja', s: n + 6 * h, e: n + 8 * h },
     { id: 'd', title: 'Odbiór paczki', s: tm(9, 30), e: tm(10, 0) }, { id: 'e', title: 'Dentysta', s: tm(14, 0), e: tm(15, 0) }],
     tasks: ['Kupić mleko', 'Oddzwonić do księgowej', 'Nowa żarówka do lampki', 'Podlać kwiaty'].map(function (x, i) { return { id: 't' + i, title: x }; }) };
@@ -359,6 +381,7 @@ if (!cfg) { setup(); return; }
 if (demo) demoData(); else { data = store('ramka_data'); weather = store('ramka_wx'); }
 document.addEventListener('touchend', unlock); document.addEventListener('click', unlock);
 $('alert').addEventListener('click', closeAlert);
+$('utarg').addEventListener('click', function () { utargDo = Date.now() > utargDo ? Date.now() + 30000 : 0; renderUtarg(); setTimeout(renderUtarg, 30100); });
 $('night').addEventListener('click', function () { peek = Date.now() + 30000; tick(); });
 document.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
 show('main', true); tick(); render(); setInterval(tick, 1000);
