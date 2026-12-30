@@ -24,8 +24,6 @@ body { font-family: Manrope, "Helvetica Neue", Helvetica, Arial, sans-serif; fon
 #c2 { -webkit-flex: 1; flex: 1; min-height: 0; min-width: 0; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
 .row { display: -webkit-flex; display: flex; margin-bottom: 16px; -webkit-flex-shrink: 0; flex-shrink: 0; }
 .k { position: relative; background: #17181b; border-radius: 26px; padding: 22px 24px; overflow: hidden; min-width: 0; }
-.w1 { -webkit-flex: 1; flex: 1; }
-.w2 { width: 310px; margin-left: 16px; -webkit-flex-shrink: 0; flex-shrink: 0; }
 #hero { -webkit-flex: 1; flex: 1; height: 226px; }
 .ph, #fade { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
 .ph { background-size: cover; background-position: center; opacity: 0; -webkit-transition: opacity 2s; transition: opacity 2s; }
@@ -46,29 +44,23 @@ h2 { font-size: 17px; line-height: 24px; font-weight: 500; color: #9a9ea8; margi
 .ev .n, .task .n { -webkit-flex: 1; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ev .r { font-size: 18px; margin-left: 14px; white-space: nowrap; color: #9a9ea8; }
 .empty { font-size: 21px; line-height: 44px; color: #9a9ea8; }
-#tom .ev { font-size: 21px; } #tom .ev .t { width: 74px; } #tom .ev .t.all { width: 88px; }
-#utarg .k { background: #10263a; }
-#utarg h2 { color: #a9bccd; }
-#utarg .us { font-size: 46px; line-height: 56px; font-weight: 300; white-space: nowrap; }
-#utarg .uz { font-size: 18px; line-height: 28px; min-height: 28px; color: #c3d2df; }
-#utarg .ul { display: -webkit-flex; display: flex; -webkit-justify-content: space-between; justify-content: space-between; font-size: 20px; line-height: 40px; color: #dbe5ed; white-space: nowrap; }
-#utarg .ul span:first-child { overflow: hidden; text-overflow: ellipsis; margin-right: 10px; }
-#utarg .ux { position: absolute; right: 4px; top: 4px; width: 60px; height: 60px; line-height: 58px; text-align: center; font-size: 34px; font-weight: 300; color: #a9bccd; cursor: pointer; }
-#rest { -webkit-flex: 1; flex: 1; min-height: 0; margin-bottom: 0; }
-#rest .k { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
-#tasks, #tom { -webkit-flex: 1; flex: 1; min-height: 0; overflow: hidden; }
-.task { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; height: 44px; font-size: 21px; }
-.task b { width: 24px; height: 24px; border: 2px solid #6d717b; border-radius: 50%; margin-right: 12px; -webkit-flex-shrink: 0; flex-shrink: 0; }
-.task.done b { background: #8fd0ff; border-color: #8fd0ff; }
-.task.done .n { text-decoration: line-through; color: #9a9ea8; }
+#rest { -webkit-flex: 1; flex: 1; min-height: 0; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
+#next { -webkit-flex: 1; flex: 1; min-height: 0; overflow: hidden; }
+#next h2 { height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #next .ev + h2, #next .empty + h2 { margin-top: 14px; }
+#next .ev, #next .empty { height: 44px; }
+#utarg { margin-top: 16px; background: #10263a; padding: 14px 24px; cursor: pointer; -webkit-flex-shrink: 0; flex-shrink: 0; }
+#utarg .ug { display: -webkit-flex; display: flex; -webkit-align-items: baseline; align-items: baseline; font-size: 21px; line-height: 38px; }
+#utarg .us { -webkit-flex: 1; flex: 1; font-size: 30px; margin-left: 16px; white-space: nowrap; }
+#utarg .uz { font-size: 18px; color: #a9bccd; white-space: nowrap; }
+#utarg .um { font-size: 19px; line-height: 32px; color: #dbe5ed; }
 #stat { position: absolute; left: 24px; right: 24px; bottom: 3px; font-size: 13px; line-height: 18px; color: #9a9ea8; text-align: center; }
 @media (orientation: landscape) and (min-width: 900px) {
   #main { -webkit-flex-direction: row; flex-direction: row; }
-  #c1 { width: 50%; padding-right: 16px; } #utarg .k { padding: 22px 18px; }
-  #now { width: 170px; } .w2 { width: 222px; }
+  #c1 { width: 50%; padding-right: 16px; }
+  #now { width: 170px; }
   #clock { font-size: 104px; line-height: 146px; letter-spacing: -5px; } #date { font-size: 19px; }
-  #utarg .us { font-size: 32px; } #utarg .uz { font-size: 15px; } #utarg .ul { font-size: 17px; }
-  .ev .r { font-size: 16px; } #tom .ev, .task { font-size: 18px; }
+  #utarg .us { font-size: 24px; } #utarg .uz { font-size: 15px; } #utarg .um { font-size: 16px; }
+  .ev .r { font-size: 16px; }
 }
 #night { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #000; color: #7a3b22; text-align: center; }
 #nclock { position: absolute; top: 34%; left: 0; right: 0; font-size: 210px; line-height: 220px; font-weight: 200; letter-spacing: -6px; }
@@ -99,11 +91,8 @@ h2 { font-size: 17px; line-height: 24px; font-weight: 500; color: #9a9ea8; margi
     <div class="k" id="todaybox"><h2>Dzisiaj</h2><div id="today"></div></div>
   </div>
   <div id="c2">
-    <div class="row hide" id="utarg"></div>
-    <div class="row" id="rest">
-      <div class="k w1"><h2>Do zrobienia</h2><div id="tasks"></div></div>
-      <div class="k w2"><h2 id="tomh">Jutro</h2><div id="tom"></div></div>
-    </div>
+    <div class="k" id="rest"><div id="next"></div></div>
+    <div class="k hide" id="utarg"></div>
   </div>
   <div id="stat"></div>
 </div>
@@ -125,13 +114,14 @@ h2 { font-size: 17px; line-height: 24px; font-weight: 500; color: #9a9ea8; margi
 var NOC_OD = '22:30';        // od której tryb nocny
 var NOC_DO = '06:30';        // do której tryb nocny
 var ALARM_MIN = 15;          // ile minut przed wydarzeniem pokazać komunikat
+var ZDJECIA = false;         // true, gdy skrypt podaje zdjęcia z Dysku
 var ZDJECIE_CO_MIN = 60;     // co ile minut zmieniać zdjęcie
 var DZWIEK = true;           // dźwięk przy komunikacie (w nocy zawsze cicho)
 // ============================================
 
 (function () {
 var $ = function (id) { return document.getElementById(id); };
-var cfg = null, demo = false, data = null, weather = null, lastOk = 0, peek = 0, pending = {}, hidden = {}, shown = null, audio = null, loadedAt = Date.now();
+var cfg = null, demo = false, data = null, weather = null, lastOk = 0, peek = 0, shown = null, audio = null, loadedAt = Date.now();
 var DNI = ['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
 var DS = ['nd.','pon.','wt.','śr.','czw.','pt.','sob.'];
 var MIES = ['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
@@ -222,13 +212,16 @@ function icon(k, day) {
   return '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">' + m[k] + '</svg>';
 }
 function renderWeather() {
-  $('tomh').textContent = 'Jutro';
   if (!weather || Date.now() - weather.at > 6 * 36e5) { $('ico').innerHTML = ''; $('temp').textContent = ''; $('desc').textContent = 'brak pogody'; return; }
-  var c = weather.current, d = weather.daily, n = new Date(), t = key(new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1)), i = d.time.indexOf(t);
+  var c = weather.current;
   $('ico').innerHTML = icon(kind(c.weather_code), c.is_day);
   $('temp').textContent = deg(c.temperature_2m);
   $('desc').textContent = words(c.weather_code, c.is_day);
-  if (i >= 0) $('tomh').textContent = 'Jutro, ' + deg(d.temperature_2m_max[i]) + ' / ' + deg(d.temperature_2m_min[i]) + ', ' + words(d.weather_code[i], 1);
+}
+function forecast(day) {
+  if (!weather || Date.now() - weather.at > 6 * 36e5) return '';
+  var d = weather.daily, i = d.time.indexOf(key(day));
+  return i < 0 ? '' : ', ' + deg(d.temperature_2m_max[i]) + ' / ' + deg(d.temperature_2m_min[i]) + ', ' + words(d.weather_code[i], 1);
 }
 function deg(x) { return String(Math.round(x) || 0).replace('-', '\u2212') + '\u00b0'; }
 
@@ -252,51 +245,42 @@ function listEvents(box, evs, d, now, max, withRel, none) {
   });
   if (cut < evs.length) box.appendChild(el('empty', 'i jeszcze ' + (evs.length - cut)));
 }
-function renderTasks() {
-  var box = $('tasks'); clear(box);
-  var ts = ((data && data.tasks) || []).filter(function (t) { return !hidden[t.id]; });
-  if (data && data.tasksError) { box.appendChild(el('empty', data.tasksError)); return; }
-  if (!ts.length) { box.appendChild(el('empty', data ? 'Wszystko zrobione' : 'Wczytuję…')); return; }
-  var room = Math.max(1, Math.floor(box.clientHeight / 44)), cut = ts.length > room ? room - 1 : ts.length;
-  ts.slice(0, cut).forEach(function (t) {
-    var r = el('task' + (pending[t.id] ? ' done' : '')); r.appendChild(el('', undefined, 'b')); r.appendChild(el('n', t.title));
-    r.onclick = function () { toggle(t); }; box.appendChild(r);
-  });
-  if (cut < ts.length) box.appendChild(el('empty', 'i jeszcze ' + (ts.length - cut)));
+// Jutro i kolejne dni: tyle, ile zmieści się w kaflu
+function renderNext(d, now) {
+  var box = $('next'), left = box.clientHeight; clear(box);
+  for (var i = 1; i <= 14; i++) {
+    var day = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i), evs = dayEvents(day, now), head = 32 + (i > 1 ? 14 : 0);
+    if (i > 1 && !evs.length) continue;
+    var max = Math.floor((left - head) / 44); if (max < 1) { if (i > 1) break; max = 1; }
+    var name = i === 1 ? 'Jutro' : DNI[day.getDay()] + ', ' + day.getDate() + ' ' + MIES[day.getMonth()];
+    box.appendChild(el('', name + forecast(day), 'h2'));
+    var part = el(''); listEvents(part, evs, day, now, max, false, data ? 'Nic zaplanowanego' : 'Wczytuję…');
+    var rows = part.childNodes.length; while (part.firstChild) box.appendChild(part.firstChild);
+    left -= head + rows * 44;
+  }
 }
-function toggle(t) {                       // 4 sekundy na cofnięcie drugim dotknięciem
-  if (pending[t.id] === 'sent') return;
-  if (pending[t.id]) { clearTimeout(pending[t.id]); delete pending[t.id]; renderTasks(); return; }
-  pending[t.id] = setTimeout(function () {
-    pending[t.id] = 'sent';
-    if (demo) { hidden[t.id] = 1; delete pending[t.id]; renderTasks(); return; }
-    call('&action=done&id=' + encodeURIComponent(t.id), function () { hidden[t.id] = 1; delete pending[t.id]; renderTasks(); },
-      function () { delete pending[t.id]; errMsg = 'Nie udało się odhaczyć zadania'; render(); });
-  }, 4000);
-  renderTasks();
-}
+
 // ---------- utarg lokali ----------
-var utargZamk = store('ramka_utarg') || '';   // data raportu zamkniętego krzyżykiem
+var utargDo = 0;   // do kiedy pokazywać kwoty
 function zl(x) { var a = (Math.round(x * 100) / 100).toFixed(2).split('.'); return a[0].replace(/\B(?=(\d{3})+$)/g, '\u00a0') + (a[1] === '00' ? '' : ',' + a[1]) + '\u00a0zł'; }
 function renderUtarg() {
-  var u = data && data.utarg, box = $('utarg'); show('utarg', !!u && u.data !== utargZamk); if (!u || u.data === utargZamk) return;
+  var u = data && data.utarg, box = $('utarg'); show('utarg', !!u); if (!u) return;
   clear(box);
   var n = new Date(), a = u.data.split('-'), w = u.data === key(new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1));
+  var g = el('ug'), otw = Date.now() < utargDo; box.appendChild(g);
+  g.appendChild(el('', w ? 'Wczoraj w lokalach' : 'Utarg z ' + +a[2] + ' ' + MIES[a[1] - 1]));
+  if (!otw) { g.appendChild(el('us', '')); g.appendChild(el('uz', 'Pokaż')); return; }
   var suma = 0, brak = false; u.lokale.forEach(function (l) { if (l[1] === null) brak = true; else suma += l[1]; });
-  var k1 = el('k w1'), k2 = el('k w2'), x = el('ux', '\u00d7');
-  k1.appendChild(el('', w ? 'Wczoraj w lokalach' : 'Utarg z ' + +a[2] + ' ' + MIES[a[1] - 1], 'h2'));
-  k1.appendChild(el('us', zl(suma)));
-  k1.appendChild(el('uz', u.zmiana !== null ? (u.zmiana > 0 ? '+' : u.zmiana < 0 ? '\u2212' : '') + Math.abs(u.zmiana) + '% do zeszłego tygodnia' : brak ? 'niepełne dane' : ''));
-  x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Zamknij utarg'); k1.appendChild(x);
-  u.lokale.forEach(function (l) { var p = el('ul'); p.appendChild(el('', l[0], 'span')); p.appendChild(el('', l[1] === null ? 'brak danych' : zl(l[1]), 'span')); k2.appendChild(p); });
-  box.appendChild(k1); box.appendChild(k2);
+  g.appendChild(el('us', zl(suma)));
+  g.appendChild(el('uz', u.zmiana !== null ? (u.zmiana > 0 ? '+' : u.zmiana < 0 ? '\u2212' : '') + Math.abs(u.zmiana) + '% do zeszłego tygodnia' : brak ? 'niepełne dane' : ''));
+  box.appendChild(el('um', u.lokale.map(function (l) { return l[0] + ' ' + (l[1] === null ? 'brak danych' : zl(l[1])); }).join(', ')));
 }
 
 // ---------- rysowanie ----------
 // Zdjęcia z Dysku: skrypt podaje jedno naraz
 var phOn = 0, phNo = null;
 function loadPhoto() {
-  if (demo) return;
+  if (demo || !ZDJECIA) return;
   var n = Math.floor(Date.now() / (ZDJECIE_CO_MIN * 6e4)); if (n === phNo) return;
   call('&action=photo&n=' + n, function (j) {
     phNo = n;
@@ -314,10 +298,8 @@ function render() {
   var d = new Date(), now = d.getTime(), tm = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
   $('date').textContent = DNI[d.getDay()] + ', ' + d.getDate() + ' ' + MIES[d.getMonth()];
   renderWeather();
-  var evening = d.getHours() >= 19;
-  listEvents($('today'), dayEvents(d, now), d, now, evening ? 3 : 4, true, data ? 'Nic więcej na dziś' : 'Wczytuję…');
-  renderUtarg(); renderTasks();
-  listEvents($('tom'), dayEvents(tm, now), tm, now, Math.max(1, Math.floor($('tom').clientHeight / 44)), false, data ? 'Nic zaplanowanego' : '');
+  listEvents($('today'), dayEvents(d, now), d, now, 6, true, data ? 'Nic więcej na dziś' : 'Wczytuję…');
+  renderUtarg(); renderNext(d, now);
   var s = '';
   if (demo) s = 'Dane przykładowe';
   else if (errMsg) s = errMsg + (lastOk ? '. Dane z ' + hm(new Date(lastOk)) : data ? '. Pokazuję starsze dane' : '');
@@ -376,8 +358,8 @@ function demoData() {
   function tm(hh, mm) { return new Date(t.getFullYear(), t.getMonth(), t.getDate(), hh, mm).getTime(); }
   data = { utarg: { data: key(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1)), lokale: [['U Fotografa', 7200], ['Wielokran', 6900], ['Bałagan', 4350.5]], zmiana: 12 }, events: [
     { id: 'a', title: 'Telefon do drukarni', s: n + 50 * 6e4, e: n + 65 * 6e4 }, { id: 'b', title: 'Jazda, plac manewrowy', s: n + 3 * h, e: n + 4.5 * h }, { id: 'c', title: 'Kolacja', s: n + 6 * h, e: n + 8 * h },
-    { id: 'd', title: 'Odbiór paczki', s: tm(9, 30), e: tm(10, 0) }, { id: 'e', title: 'Dentysta', s: tm(14, 0), e: tm(15, 0) }],
-    tasks: ['Kupić mleko', 'Oddzwonić do księgowej', 'Nowa żarówka do lampki', 'Podlać kwiaty'].map(function (x, i) { return { id: 't' + i, title: x }; }) };
+    { id: 'd', title: 'Odbiór paczki', s: tm(9, 30), e: tm(10, 0) }, { id: 'e', title: 'Dentysta', s: tm(14, 0), e: tm(15, 0) },
+    { id: 'f', title: 'Obiad u rodziców', s: tm(14, 0) + 24 * h, e: tm(16, 0) + 24 * h }, { id: 'g', title: 'Faktura do wysłania', s: tm(9, 0) + 96 * h, e: tm(9, 30) + 96 * h }] };
   weather = { at: n, current: { temperature_2m: 2.4, weather_code: 2, is_day: 1 }, daily: { time: [0, 1, 2].map(function (i) { return key(new Date(d.getFullYear(), d.getMonth(), d.getDate() + i)); }), weather_code: [2, 73, 61], temperature_2m_max: [3, 0, 4], temperature_2m_min: [-2, -5, 1] } };
 }
 window.addEventListener('resize', function () { if (cfg) render(); });
@@ -387,8 +369,7 @@ if (!cfg) { setup(); return; }
 if (demo) demoData(); else { data = store('ramka_data'); weather = store('ramka_wx'); }
 document.addEventListener('touchend', unlock); document.addEventListener('click', unlock);
 $('alert').addEventListener('click', closeAlert);
-$('utarg').addEventListener('click', function (e) { if (e.target.className === 'ux') { utargZamk = data.utarg.data; store('ramka_utarg', utargZamk); render(); } });
-$('date').addEventListener('click', function () { utargZamk = ''; store('ramka_utarg', ''); render(); });
+$('utarg').addEventListener('click', function () { utargDo = Date.now() < utargDo ? 0 : Date.now() + 60000; render(); setTimeout(render, 60100); });
 $('night').addEventListener('click', function () { peek = Date.now() + 30000; tick(); });
 document.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
 show('main', true); tick(); render(); setInterval(tick, 1000);
