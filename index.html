@@ -53,6 +53,11 @@ h2 { font-size: 17px; line-height: 24px; font-weight: 500; color: #9a9ea8; margi
 #utarg .us { -webkit-flex: 1; flex: 1; font-size: 30px; margin-left: 16px; white-space: nowrap; }
 #utarg .uz { font-size: 18px; color: #a9bccd; white-space: nowrap; }
 #utarg .um { font-size: 19px; line-height: 32px; color: #dbe5ed; }
+#news { margin-top: 16px; padding: 14px 24px; height: 84px; -webkit-flex-shrink: 0; flex-shrink: 0; cursor: pointer; }
+#nt { font-size: 20px; line-height: 28px; max-height: 56px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; -webkit-transition: opacity .4s, -webkit-transform .4s; transition: opacity .4s, transform .4s; }
+#nt.out { opacity: 0; -webkit-transform: translateY(-18px); transform: translateY(-18px); }
+#nt.in { opacity: 0; -webkit-transform: translateY(18px); transform: translateY(18px); -webkit-transition: none; transition: none; }
+#nt span { color: #9a9ea8; font-size: 17px; margin-left: 10px; }
 #stat { position: absolute; left: 24px; right: 24px; bottom: 3px; font-size: 13px; line-height: 18px; color: #9a9ea8; text-align: center; }
 @media (orientation: landscape) and (min-width: 900px) {
   #main { -webkit-flex-direction: row; flex-direction: row; }
@@ -92,6 +97,7 @@ h2 { font-size: 17px; line-height: 24px; font-weight: 500; color: #9a9ea8; margi
   </div>
   <div id="c2">
     <div class="k" id="rest"><div id="next"></div></div>
+    <div class="k hide" id="news"><div id="nt"></div></div>
     <div class="k hide" id="utarg"></div>
   </div>
   <div id="stat"></div>
@@ -114,6 +120,7 @@ h2 { font-size: 17px; line-height: 24px; font-weight: 500; color: #9a9ea8; margi
 var NOC_OD = '22:30';        // od której tryb nocny
 var NOC_DO = '06:30';        // do której tryb nocny
 var ALARM_MIN = 15;          // ile minut przed wydarzeniem pokazać komunikat
+var NEWS_CO_SEK = 15;        // co ile sekund zmieniać nagłówek, 0 = bez wiadomości
 var ZDJECIA = false;         // true, gdy skrypt podaje zdjęcia z Dysku
 var ZDJECIE_CO_MIN = 60;     // co ile minut zmieniać zdjęcie
 var DZWIEK = true;           // dźwięk przy komunikacie (w nocy zawsze cicho)
@@ -276,6 +283,19 @@ function renderUtarg() {
   box.appendChild(el('um', u.lokale.map(function (l) { return l[0] + ' ' + (l[1] === null ? 'brak danych' : zl(l[1])); }).join(', ')));
 }
 
+// ---------- wiadomości ----------
+var newsI = -1, newsAt = 0;
+function nextNews() {
+  var l = (data && data.news) || [], t = $('nt'); if (!l.length) return;
+  newsAt = Date.now(); newsI = (newsI + 1) % l.length;
+  t.className = 'out';
+  setTimeout(function () {
+    var x = l[newsI] || l[0]; clear(t);
+    t.appendChild(document.createTextNode(x[1])); t.appendChild(el('', x[0], 'span'));
+    t.className = 'in'; t.offsetWidth; t.className = '';
+  }, 420);
+}
+
 // ---------- rysowanie ----------
 // Zdjęcia z Dysku: skrypt podaje jedno naraz
 var phOn = 0, phNo = null;
@@ -299,6 +319,7 @@ function render() {
   $('date').textContent = DNI[d.getDay()] + ', ' + d.getDate() + ' ' + MIES[d.getMonth()];
   renderWeather();
   listEvents($('today'), dayEvents(d, now), d, now, 6, true, data ? 'Nic więcej na dziś' : 'Wczytuję…');
+  show('news', NEWS_CO_SEK > 0 && !!(data && data.news && data.news.length));
   renderUtarg(); renderNext(d, now);
   var s = '';
   if (demo) s = 'Dane przykładowe';
@@ -315,6 +336,7 @@ function tick() {
     $('nclock').style.marginTop = (d.getMinutes() % 5) * 8 - 16 + 'px';
   }
   var bylo = $('main').className === 'hide'; show('night', n); show('main', !n); if (bylo && !n) render();
+  if (!n && !shown && NEWS_CO_SEK > 0 && now - newsAt >= NEWS_CO_SEK * 1000) nextNews();
   checkAlert(d, now);
   if (!demo && now - lastOk < 5 * 6e4 && d.getHours() === 4 && now - loadedAt > 3 * 36e5) location.reload();
 }
@@ -356,7 +378,7 @@ function unlock() {
 function demoData() {
   var n = Date.now(), d = new Date(), t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1), h = 36e5;
   function tm(hh, mm) { return new Date(t.getFullYear(), t.getMonth(), t.getDate(), hh, mm).getTime(); }
-  data = { utarg: { data: key(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1)), lokale: [['U Fotografa', 7200], ['Wielokran', 6900], ['Bałagan', 4350.5]], zmiana: 12 }, events: [
+  data = { news: [['RMF24', 'Tu pojawi się nagłówek z serwisu informacyjnego, najwyżej w dwóch linijkach, żeby dało się go przeczytać z łóżka'], ['Polsat News', 'Drugi nagłówek']], utarg: { data: key(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1)), lokale: [['U Fotografa', 7200], ['Wielokran', 6900], ['Bałagan', 4350.5]], zmiana: 12 }, events: [
     { id: 'a', title: 'Telefon do drukarni', s: n + 50 * 6e4, e: n + 65 * 6e4 }, { id: 'b', title: 'Jazda, plac manewrowy', s: n + 3 * h, e: n + 4.5 * h }, { id: 'c', title: 'Kolacja', s: n + 6 * h, e: n + 8 * h },
     { id: 'd', title: 'Odbiór paczki', s: tm(9, 30), e: tm(10, 0) }, { id: 'e', title: 'Dentysta', s: tm(14, 0), e: tm(15, 0) },
     { id: 'f', title: 'Obiad u rodziców', s: tm(14, 0) + 24 * h, e: tm(16, 0) + 24 * h }, { id: 'g', title: 'Faktura do wysłania', s: tm(9, 0) + 96 * h, e: tm(9, 30) + 96 * h }] };
@@ -369,6 +391,7 @@ if (!cfg) { setup(); return; }
 if (demo) demoData(); else { data = store('ramka_data'); weather = store('ramka_wx'); }
 document.addEventListener('touchend', unlock); document.addEventListener('click', unlock);
 $('alert').addEventListener('click', closeAlert);
+$('news').addEventListener('click', nextNews);
 $('utarg').addEventListener('click', function () { utargDo = Date.now() < utargDo ? 0 : Date.now() + 60000; render(); setTimeout(render, 60100); });
 $('night').addEventListener('click', function () { peek = Date.now() + 30000; tick(); });
 document.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
