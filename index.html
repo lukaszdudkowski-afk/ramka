@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Ramka</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ramka">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body { font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; color: #fff; background: #10182a; overflow: hidden; -webkit-user-select: none; user-select: none; cursor: default; }
+.hide { display: none !important; }
+#sky { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+#main { position: absolute; top: 0; right: 0; bottom: 0; left: 0; padding: 38px 40px 30px; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
+#top { display: -webkit-flex; display: flex; -webkit-justify-content: space-between; justify-content: space-between; -webkit-flex-shrink: 0; flex-shrink: 0; }
+#clock { font-size: 158px; line-height: 150px; font-weight: 200; letter-spacing: -5px; margin-left: -8px; white-space: nowrap; }
+#date { font-size: 27px; margin-top: 8px; }
+#now { text-align: right; padding-top: 16px; }
+#now svg { width: 74px; height: 74px; }
+#temp { font-size: 54px; font-weight: 300; line-height: 58px; }
+#desc { font-size: 19px; opacity: .85; max-width: 210px; }
+#days { display: -webkit-flex; display: flex; margin-top: 22px; padding: 14px 0; border-top: 1px solid rgba(255,255,255,.22); border-bottom: 1px solid rgba(255,255,255,.22); -webkit-flex-shrink: 0; flex-shrink: 0; }
+.day { -webkit-flex: 1; flex: 1; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; font-size: 19px; }
+.day svg { width: 34px; height: 34px; margin: 0 9px; }
+.day i { font-style: normal; opacity: .7; margin-left: 6px; }
+h2 { font-size: 18px; font-weight: 600; opacity: .75; margin-bottom: 8px; }
+#cal { margin-top: 24px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+#tomorrow { margin-top: 20px; }
+.ev { display: -webkit-flex; display: flex; -webkit-align-items: baseline; align-items: baseline; font-size: 26px; line-height: 40px; }
+.ev .t { width: 118px; -webkit-flex-shrink: 0; flex-shrink: 0; color: #ffd9a0; }
+.ev .n, .task .n { -webkit-flex: 1; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev .r { font-size: 19px; margin-left: 14px; white-space: nowrap; opacity: .8; }
+#tomorrow .ev { font-size: 22px; line-height: 34px; }
+.empty { font-size: 21px; line-height: 34px; opacity: .75; }
+#cols { display: -webkit-flex; display: flex; margin-top: 26px; -webkit-flex: 1; flex: 1; min-height: 0; }
+.col { -webkit-flex: 1; flex: 1; min-width: 0; overflow: hidden; }
+.col + .col { margin-left: 36px; }
+.task { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; height: 46px; font-size: 21px; }
+.wide .task { font-size: 25px; }
+.task b { width: 26px; height: 26px; border: 2px solid rgba(255,255,255,.75); border-radius: 50%; margin-right: 13px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+.task.done b { background: #ffd9a0; border-color: #ffd9a0; }
+.task.done .n { text-decoration: line-through; opacity: .6; }
+.news { font-size: 18px; line-height: 24px; max-height: 48px; margin-bottom: 14px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+#stat { position: absolute; left: 40px; right: 40px; bottom: 9px; font-size: 14px; opacity: .8; text-align: center; }
+#night { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #000; color: #7a3b22; text-align: center; }
+#nclock { position: absolute; top: 34%; left: 0; right: 0; font-size: 210px; line-height: 220px; font-weight: 200; letter-spacing: -6px; }
+#nnext { position: absolute; top: 60%; left: 50px; right: 50px; font-size: 24px; line-height: 34px; }
+#alert { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #ffd9a0; color: #2a1a08; padding: 0 60px; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; -webkit-justify-content: center; justify-content: center; }
+#alert.dim { background: #1c0d06; color: #c4714a; }
+#awhen { font-size: 40px; }
+#aname { font-size: 78px; line-height: 86px; font-weight: 600; margin: 18px 0; max-height: 344px; overflow: hidden; word-wrap: break-word; }
+#aplace { font-size: 28px; max-height: 76px; overflow: hidden; }
+#ahint { font-size: 21px; margin-top: 60px; }
+#setup { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: auto; -webkit-overflow-scrolling: touch; background: #10182a; -webkit-user-select: text; user-select: text; }
+#box { max-width: 600px; margin: 0 auto; padding: 56px 24px; font-size: 18px; line-height: 27px; }
+#box h1 { font-size: 34px; line-height: 42px; margin-bottom: 12px; }
+#box label { display: block; margin-top: 22px; font-weight: 600; }
+#box input { width: 100%; font-size: 18px; padding: 12px; margin-top: 6px; border-radius: 6px; border: 1px solid #6b7894; background: #fff; color: #111; -webkit-appearance: none; }
+#box button, #box a.b { display: inline-block; margin: 24px 12px 0 0; padding: 13px 20px; font-size: 18px; font-family: inherit; border: 0; border-radius: 6px; background: #ffd9a0; color: #2a1a08; font-weight: 600; text-decoration: none; }
+#box button.s { background: #2b3853; color: #fff; }
+#msg { margin-top: 18px; color: #ffd9a0; }
+</style>
+</head>
+<body>
+<div id="sky"></div>
+<div id="main" class="hide">
+  <div id="top">
+    <div><div id="clock"></div><div id="date"></div></div>
+    <div id="now"><div id="ico"></div><div id="temp"></div><div id="desc"></div></div>
+  </div>
+  <div id="days"></div>
+  <div id="cal"><h2>Dzisiaj</h2><div id="today"></div><div id="tomorrow"><h2>Jutro</h2><div id="tom"></div></div></div>
+  <div id="cols">
+    <div class="col"><h2>Do zrobienia</h2><div id="tasks"></div></div>
+    <div class="col" id="newscol"><h2>Wiadomości</h2><div id="news"></div></div>
+  </div>
+  <div id="stat"></div>
+</div>
+<div id="night" class="hide"><div id="nclock"></div><div id="nnext"></div></div>
+<div id="alert" class="hide"><div id="awhen"></div><div id="aname"></div><div id="aplace"></div><div id="ahint">Dotknij, żeby zamknąć</div></div>
+<div id="setup" class="hide"><div id="box">
+  <h1>Ustawienia ramki</h1>
+  <p>Wypełnij na komputerze. Dostaniesz link, który otworzysz na iPadzie.</p>
+  <label for="fu">Adres skryptu Google (kończy się na /exec)</label><input id="fu" autocomplete="off" autocapitalize="off">
+  <label for="fk">Klucz ze skryptu</label><input id="fk" autocomplete="off" autocapitalize="off">
+  <label for="fm">Miasto do pogody</label><input id="fm" value="Lublin">
+  <button id="go">Utwórz link</button><button id="demo" class="s">Pokaż z przykładowymi danymi</button>
+  <div id="msg"></div>
+  <div id="res" class="hide"><label for="link">Twój link (nie udostępniaj go nikomu)</label><input id="link" readonly><a class="b" id="mail">Wyślij do siebie mailem</a><button id="open" class="s">Otwórz tutaj</button></div>
+</div></div>
+
+<script>
+// ===== USTAWIENIA, KTÓRE MOŻESZ ZMIENIĆ =====
+var NOC_OD = '22:30';        // od której tryb nocny
+var NOC_DO = '06:30';        // do której tryb nocny
+var ALARM_MIN = 15;          // ile minut przed wydarzeniem pokazać komunikat
+var NEWSY = false;           // true = pokaż kolumnę z wiadomościami
+var DZWIEK = true;           // dźwięk przy komunikacie (w nocy zawsze cicho)
+// ============================================
+
+(function () {
+var $ = function (id) { return document.getElementById(id); };
+var cfg = null, demo = false, data = null, weather = null, lastOk = 0, peek = 0, pending = {}, hidden = {}, shown = null, audio = null, loadedAt = Date.now();
+var DNI = ['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
+var DS = ['nd.','pon.','wt.','śr.','czw.','pt.','sob.'];
+var MIES = ['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
+
+function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+function p2(n) { return (n < 10 ? '0' : '') + n; }
+function hm(d) { return d.getHours() + ':' + p2(d.getMinutes()); }
+function key(d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+function el(cls, txt, tag) { var e = document.createElement(tag || 'div'); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; }
+function clear(e) { while (e.firstChild) e.removeChild(e.firstChild); }
+function show(id, on) { $(id).classList[on ? 'remove' : 'add']('hide'); }
+function mins(s) { var a = s.split(':'); return a[0] * 60 + +a[1]; }
+function isNight(d) { var m = d.getHours() * 60 + d.getMinutes(), a = mins(NOC_OD), b = mins(NOC_DO); return a > b ? (m >= a || m < b) : (m >= a && m < b); }
+
+// ---------- konfiguracja ----------
+function parseHash() {
+  var h = location.hash.replace(/^#/, ''), o = {};
+  if (h === 'demo') { demo = true; return { m: 'Lublin' }; }
+  h.split('&').forEach(function (x) { var i = x.indexOf('='); if (i > 0) { try { o[x.slice(0, i)] = decodeURIComponent(x.slice(i + 1)); } catch (e) {} } });
+  if (goodUrl(o.u) && o.k) { store('ramka_cfg', o); return o; }
+  var s = store('ramka_cfg');
+  return s && goodUrl(s.u) && s.k && h !== 'ustawienia' ? s : null;
+}
+function goodUrl(u) { return /^https:\/\/script\.google\.com\/[\w\-\/.]+\/exec$/.test(u || ''); }
+function getJSON(url, ok, bad) {
+  var x = new XMLHttpRequest(); x.open('GET', url); x.timeout = 20000;
+  x.onload = function () { var j; try { if (x.status !== 200) throw 0; j = JSON.parse(x.responseText); } catch (e) { return bad(); } ok(j); };
+  x.onerror = x.ontimeout = bad; x.send();
+}
+function setup() {
+  show('setup', true);
+  $('demo').onclick = function () { location.hash = 'demo'; location.reload(); };
+  $('go').onclick = function () {
+    var u = $('fu').value.trim(), k = $('fk').value.trim(), m = $('fm').value.trim() || 'Lublin';
+    show('res', false);
+    if (!goodUrl(u)) { $('msg').textContent = 'Adres skryptu powinien zaczynać się od https://script.google.com i kończyć na /exec.'; return; }
+    if (!k) { $('msg').textContent = 'Wklej jeszcze klucz ze skryptu.'; return; }
+    $('msg').textContent = 'Szukam miasta…';
+    getJSON('https://geocoding-api.open-meteo.com/v1/search?count=1&language=pl&name=' + encodeURIComponent(m), function (j) {
+      if (!j.results || !j.results.length) { $('msg').textContent = 'Nie znalazłem takiego miasta. Sprawdź pisownię.'; return; }
+      var r = j.results[0];
+      $('msg').textContent = 'Gotowe. Pogoda: ' + r.name + (r.admin1 ? ', ' + r.admin1 : '') + '.';
+      var l = location.href.split('#')[0] + '#u=' + encodeURIComponent(u) + '&k=' + encodeURIComponent(k) + '&m=' + encodeURIComponent(r.name) + '&lat=' + r.latitude + '&lon=' + r.longitude;
+      $('link').value = l; $('mail').href = 'mailto:?subject=Ramka&body=' + encodeURIComponent(l);
+      $('open').onclick = function () { location.href = l; location.reload(); };
+      show('res', true); $('link').focus(); $('link').select();
+    }, function () { $('msg').textContent = 'Nie udało się sprawdzić miasta. Spróbuj ponownie za chwilę.'; });
+  };
+}
+
+// ---------- pobieranie danych ----------
+var seq = 0;
+function call(params, ok, bad) {           // JSONP: działa też na starym Safari
+  var name = 'ramka_cb' + (++seq), s = document.createElement('script'), done = false;
+  function end(j) { if (done) return; done = true; clearTimeout(t); window[name] = function () {}; if (s.parentNode) s.parentNode.removeChild(s); if (j && j.ok) ok(j); else if (bad) bad(j); }
+  var t = setTimeout(function () { end(null); }, 45000);
+  window[name] = end; s.onerror = function () { end(null); };
+  s.src = cfg.u + '?key=' + encodeURIComponent(cfg.k) + '&callback=' + name + params + '&_=' + Date.now();
+  document.head.appendChild(s);
+}
+var errMsg = '';
+function loadData() {
+  if (demo) return;
+  call('', function (j) { data = j; lastOk = Date.now(); errMsg = ''; store('ramka_data', j); render(); },
+    function (j) { errMsg = j && j.error ? j.error : 'Brak połączenia ze skryptem'; render(); });
+}
+function loadWeather() {
+  if (demo) return;
+  var q = 'latitude=' + (cfg.lat || 51.25) + '&longitude=' + (cfg.lon || 22.5667);
+  function ok(j) { if (j && j.current && j.daily) { j.at = Date.now(); weather = j; store('ramka_wx', j); render(); } }
+  getJSON('https://api.open-meteo.com/v1/forecast?' + q + '&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=4&timezone=auto', ok,
+    function () { call('&action=weather&lat=' + (cfg.lat || 51.25) + '&lon=' + (cfg.lon || 22.5667), function (j) { ok(j.weather); }); });
+}
+
+// ---------- pogoda ----------
+function kind(c) { return c === 0 ? 'sun' : c <= 2 ? 'part' : c === 3 ? 'cloud' : c <= 48 ? 'fog' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : c >= 95 ? 'storm' : 'rain'; }
+function words(c, day) {
+  if (c === 0) return day ? 'słonecznie' : 'bezchmurnie';
+  return c === 1 ? 'prawie bezchmurnie' : c === 2 ? 'częściowe zachmurzenie' : c === 3 ? 'pochmurno' : c <= 48 ? 'mgła' : c <= 55 ? 'mżawka' : c === 56 || c === 57 || c === 66 || c === 67 ? 'marznący deszcz' : c <= 65 ? 'deszcz' : c <= 77 ? 'śnieg' : c <= 82 ? 'przelotny deszcz' : c <= 86 ? 'przelotny śnieg' : 'burza';
+}
+function icon(k, day) {
+  var sun = '<circle cx="12" cy="12" r="4.4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3L7 7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/>';
+  var moon = '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>';
+  var cl = '<path d="M7 16.5a3.7 3.7 0 0 1-.3-7.4 5.2 5.2 0 0 1 10-.4 3.9 3.9 0 0 1 .3 7.8z"/>';
+  var m = { sun: day ? sun : moon, part: (day ? '<path d="M15.5 3.2v1.6M20.6 5.6l-1.1 1.1M22.3 10.8h-1.6M13 6.3a4.3 4.3 0 0 1 6.6 5.2"/>' : '<path d="M14 4.6a4.6 4.6 0 0 0 6.6 5.6 5 5 0 0 1-1.8 3"/>') + '<path d="M6.5 19a3.4 3.4 0 0 1-.2-6.8 4.8 4.8 0 0 1 9.2-.4 3.6 3.6 0 0 1 .3 7.2z"/>', cloud: cl,
+    fog: '<path d="M4 8h16M6 12h12M4 16h16"/>', rain: cl + '<path d="M8.5 19l-.8 2.2M12.5 19l-.8 2.2M16.5 19l-.8 2.2"/>',
+    snow: cl + '<path d="M8 20.3h.01M12 21.3h.01M16 20.3h.01" stroke-width="2.4"/>', storm: cl + '<path d="M12.8 14l-2.3 3.8h3l-2 3.7"/>' };
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">' + m[k] + '</svg>';
+}
+function renderWeather() {
+  clear($('days'));
+  if (!weather || Date.now() - weather.at > 6 * 36e5) { $('ico').innerHTML = ''; $('temp').textContent = ''; $('desc').textContent = 'Brak danych o pogodzie'; show('days', false); return; }
+  show('days', true);
+  var c = weather.current, d = weather.daily;
+  $('ico').innerHTML = icon(kind(c.weather_code), c.is_day);
+  $('temp').textContent = Math.round(c.temperature_2m) + '°';
+  $('desc').textContent = words(c.weather_code, c.is_day);
+  var t = key(new Date());
+  for (var i = 0, n = 0; i < d.time.length && n < 3; i++) {
+    if (d.time[i] < t) continue;
+    var a = d.time[i].split('-'), dd = new Date(a[0], a[1] - 1, a[2]), e = el('day');
+    e.appendChild(el('', d.time[i] === t ? 'dziś' : DS[dd.getDay()], 'span'));
+    var ic = el('', undefined, 'span'); ic.innerHTML = icon(kind(d.weather_code[i]), 1); e.appendChild(ic);
+    e.appendChild(el('', Math.round(d.temperature_2m_max[i]) + '°', 'span')); e.appendChild(el('', Math.round(d.temperature_2m_min[i]) + '°', 'i'));
+    $('days').appendChild(e); n++;
+  }
+}
+
+// ---------- kalendarz, zadania, newsy ----------
+function onDay(ev, d) {
+  var k = key(d);
+  if (ev.all) return ev.from <= k && k < ev.to;
+  var a = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), b = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime();
+  return ev.s < b && (ev.e > a || ev.s >= a);
+}
+function rel(ms) { var m = Math.ceil(ms / 6e4); if (m <= 0) return 'trwa'; if (m < 60) return 'za ' + m + ' min'; var h = Math.floor(m / 60); return 'za ' + h + ' godz.' + (h < 3 && m % 60 ? ' ' + m % 60 + ' min' : ''); }
+function dayEvents(d, now) { return ((data && data.events) || []).filter(function (e) { return onDay(e, d) && (e.all || Math.max(e.e, e.s + 6e4) > now); }); }
+function listEvents(box, evs, d, now, max, withRel, none) {
+  clear(box);
+  if (!evs.length) { box.appendChild(el('empty', none)); return; }
+  var cut = evs.length > max ? max - 1 : evs.length;
+  evs.slice(0, cut).forEach(function (e) {
+    var r = el('ev'); r.appendChild(el('t', e.all ? 'cały dzień' : key(new Date(e.s)) < key(d) ? 'trwa' : hm(new Date(e.s))));
+    if (e.all) r.firstChild.style.fontSize = '19px';
+    r.appendChild(el('n', e.title)); if (withRel && !e.all) r.appendChild(el('r', rel(e.s - now))); box.appendChild(r);
+  });
+  if (cut < evs.length) box.appendChild(el('empty', 'i jeszcze ' + (evs.length - cut)));
+}
+function renderTasks() {
+  $('tasks').className = NEWSY ? '' : 'wide';
+  var box = $('tasks'); clear(box);
+  var ts = ((data && data.tasks) || []).filter(function (t) { return !hidden[t.id]; });
+  if (data && data.tasksError) { box.appendChild(el('empty', data.tasksError)); return; }
+  if (!ts.length) { box.appendChild(el('empty', data ? 'Wszystko zrobione' : 'Wczytuję…')); return; }
+  var room = Math.max(2, Math.floor(($('cols').clientHeight - 30) / 46)), cut = ts.length > room ? room - 1 : ts.length;
+  ts.slice(0, cut).forEach(function (t) {
+    var r = el('task' + (pending[t.id] ? ' done' : '')); r.appendChild(el('', undefined, 'b')); r.appendChild(el('n', t.title));
+    r.onclick = function () { toggle(t); }; box.appendChild(r);
+  });
+  if (cut < ts.length) box.appendChild(el('empty', 'i jeszcze ' + (ts.length - cut)));
+}
+function toggle(t) {                       // 4 sekundy na cofnięcie drugim dotknięciem
+  if (pending[t.id] === 'sent') return;
+  if (pending[t.id]) { clearTimeout(pending[t.id]); delete pending[t.id]; renderTasks(); return; }
+  pending[t.id] = setTimeout(function () {
+    pending[t.id] = 'sent';
+    if (demo) { hidden[t.id] = 1; delete pending[t.id]; renderTasks(); return; }
+    call('&action=done&id=' + encodeURIComponent(t.id), function () { hidden[t.id] = 1; delete pending[t.id]; renderTasks(); },
+      function () { delete pending[t.id]; errMsg = 'Nie udało się odhaczyć zadania'; render(); });
+  }, 4000);
+  renderTasks();
+}
+function renderNews() {
+  show('newscol', NEWSY); if (!NEWSY) return;
+  var box = $('news'); clear(box); var ns = (data && data.news) || [];
+  if (!ns.length) { box.appendChild(el('empty', data ? 'Brak wiadomości' : 'Wczytuję…')); return; }
+  var room = Math.max(1, Math.floor(($('cols').clientHeight - 30) / 62)), off = ns.length > room ? (Math.floor(Date.now() / 6e4) * room) % ns.length : 0;
+  for (var i = 0; i < Math.min(room, ns.length); i++) box.appendChild(el('news', ns[(off + i) % ns.length]));
+}
+
+// ---------- rysowanie ----------
+function sky(h) {
+  var c = h < 5 || h >= 21 ? ['#0b1020', '#1a2140'] : h < 8 ? ['#26345e', '#8a5a5c'] : h < 16 ? ['#1c4a78', '#2f6b8f'] : h < 19 ? ['#2b3566', '#8c5148'] : ['#151c3a', '#3b3560'];
+  return 'linear-gradient(to bottom,' + c[0] + ',' + c[1] + ')';
+}
+function render() {
+  var d = new Date(), now = d.getTime(), tm = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+  $('sky').style.background = sky(d.getHours());
+  $('date').textContent = DNI[d.getDay()] + ', ' + d.getDate() + ' ' + MIES[d.getMonth()];
+  renderWeather();
+  var evening = d.getHours() >= 19;
+  listEvents($('today'), dayEvents(d, now), d, now, evening ? 3 : 5, true, data ? 'Nic więcej na dziś' : 'Wczytuję…');
+  listEvents($('tom'), dayEvents(tm, now), tm, now, evening ? 5 : 3, false, data ? 'Nic zaplanowanego' : '');
+  renderTasks(); renderNews();
+  var s = '';
+  if (demo) s = 'Dane przykładowe';
+  else if (errMsg) s = errMsg + (lastOk ? '. Dane z ' + hm(new Date(lastOk)) : data ? '. Pokazuję starsze dane' : '');
+  $('stat').textContent = s;
+}
+function nextTimed(now) { var l = ((data && data.events) || []).filter(function (e) { return !e.all && e.s > now; }); return l[0]; }
+function tick() {
+  var d = new Date(), now = d.getTime(), n = isNight(d) && now > peek, t = hm(d);
+  if ($('clock').textContent !== t) {
+    $('clock').textContent = t; $('nclock').textContent = t; render();
+    var e = nextTimed(now), nd = e && new Date(e.s);
+    $('nnext').textContent = e && e.s - now < 24 * 36e5 ? (key(nd) === key(d) ? '' : 'jutro ') + hm(nd) + '  ' + e.title : '';
+    $('nclock').style.marginTop = (d.getMinutes() % 5) * 8 - 16 + 'px';
+  }
+  show('night', n); show('main', !n);
+  checkAlert(d, now);
+  if (!demo && now - lastOk < 5 * 6e4 && d.getHours() === 4 && now - loadedAt > 3 * 36e5) location.reload();
+}
+
+// ---------- komunikat przed wydarzeniem ----------
+var seen = store('ramka_seen') || {};
+function checkAlert(d, now) {
+  if (!shown) {
+    var l = ((data && data.events) || []).filter(function (e) { return !e.all && e.s - now <= ALARM_MIN * 6e4 && now - e.s < 5 * 6e4 && !seen[e.id + e.s]; });
+    if (!l.length) return;
+    shown = l[0]; $('aname').textContent = shown.title; $('aplace').textContent = shown.place || '';
+    $('alert').className = isNight(d) ? 'dim' : ''; if (!isNight(d)) chime();
+  }
+  if (now - shown.s > 30 * 6e4) { closeAlert(); return; }
+  $('awhen').textContent = hm(new Date(shown.s)) + (shown.s > now ? ', ' + rel(shown.s - now) : ', teraz');
+}
+function closeAlert() {
+  if (!shown) return;
+  seen[shown.id + shown.s] = shown.s;
+  for (var k in seen) if (seen[k] < Date.now() - 2 * 864e5) delete seen[k];
+  store('ramka_seen', seen); shown = null; $('alert').className = 'hide';
+}
+function chime() {
+  if (!DZWIEK || !audio) return;
+  [660, 880, 990].forEach(function (f, i) {
+    var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.28;
+    o.frequency.value = f; o.connect(g); g.connect(audio.destination);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+    o.start(t); o.stop(t + 1);
+  });
+}
+function unlock() {
+  if (audio) { if (audio.state !== 'running' && audio.resume) audio.resume(); return; }
+  var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+  try { audio = new A(); var s = audio.createBufferSource(); s.buffer = audio.createBuffer(1, 1, 22050); s.connect(audio.destination); s.start(0); } catch (e) { audio = null; }
+}
+
+// ---------- start ----------
+function demoData() {
+  var n = Date.now(), d = new Date(), t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1), h = 36e5;
+  function tm(hh, mm) { return new Date(t.getFullYear(), t.getMonth(), t.getDate(), hh, mm).getTime(); }
+  data = { events: [
+    { id: 'a', title: 'Telefon do drukarni', s: n + 50 * 6e4, e: n + 65 * 6e4 }, { id: 'b', title: 'Jazda, plac manewrowy', s: n + 3 * h, e: n + 4.5 * h }, { id: 'c', title: 'Kolacja', s: n + 6 * h, e: n + 8 * h },
+    { id: 'd', title: 'Odbiór paczki', s: tm(9, 30), e: tm(10, 0) }, { id: 'e', title: 'Dentysta', s: tm(14, 0), e: tm(15, 0) }],
+    tasks: ['Kupić mleko', 'Oddzwonić do księgowej', 'Nowa żarówka do lampki', 'Podlać kwiaty'].map(function (x, i) { return { id: 't' + i, title: x }; }),
+    news: ['Tu pojawi się pierwszy nagłówek z wybranego serwisu informacyjnego', 'Drugi nagłówek, najwyżej w dwóch linijkach, żeby dało się go przeczytać z łóżka', 'Trzeci nagłówek', 'Czwarty nagłówek z kolejnego źródła'] };
+  weather = { at: n, current: { temperature_2m: 2.4, weather_code: 2, is_day: 1 }, daily: { time: [0, 1, 2].map(function (i) { return key(new Date(d.getFullYear(), d.getMonth(), d.getDate() + i)); }), weather_code: [2, 73, 61], temperature_2m_max: [3, 0, 4], temperature_2m_min: [-2, -5, 1] } };
+}
+window.addEventListener('hashchange', function () { location.reload(); });
+cfg = parseHash();
+if (!cfg) { setup(); return; }
+if (demo) demoData(); else { data = store('ramka_data'); weather = store('ramka_wx'); }
+document.addEventListener('touchend', unlock); document.addEventListener('click', unlock);
+$('alert').addEventListener('click', closeAlert);
+$('night').addEventListener('click', function () { peek = Date.now() + 30000; tick(); });
+document.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+show('main', true); tick(); render(); setInterval(tick, 1000);
+loadData(); loadWeather();
+setInterval(loadData, 2 * 6e4); setInterval(loadWeather, 20 * 6e4);
+})();
+</script>
+</body>
+</html>
